@@ -126,6 +126,15 @@ EOF
 
 ROOTFS_POSTPROCESS_COMMAND += "vantageos_configure_portal;"
 
+# A static resolver for the hub itself (NTP, NVD). dnsmasq already ignores this file (no-resolv),
+# but the appliance's own lookups do not, and a dead entry here silently stops time sync.
+vantageos_configure_resolver() {
+    rm -f ${IMAGE_ROOTFS}${sysconfdir}/resolv.conf
+    printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > ${IMAGE_ROOTFS}${sysconfdir}/resolv.conf
+    chmod 0644 ${IMAGE_ROOTFS}${sysconfdir}/resolv.conf
+}
+ROOTFS_POSTPROCESS_COMMAND += "vantageos_configure_resolver;"
+
 # Manually enable dropbear service (don't use ssh-server-dropbear to avoid openssh deps)
 SYSTEMD_AUTO_ENABLE:dropbear = "${@bb.utils.contains('VANTAGEOS_ENABLE_DEV_ACCESS', '1', 'enable', 'disable', d)}"
 SYSTEMD_AUTO_ENABLE:dnsmasq = "enable"

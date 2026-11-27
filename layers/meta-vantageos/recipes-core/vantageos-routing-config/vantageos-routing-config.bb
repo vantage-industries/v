@@ -7,7 +7,7 @@ inherit systemd
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
 # Bump PR to force rebuild
-PR = "r20"
+PR = "r21"
 
 SRC_URI = " \
     file://10-vantageos-routing.network \
@@ -30,6 +30,7 @@ SRC_URI = " \
     file://vantageos-router.service \
     file://routing-setup.sh \
     file://vantageos.nft \
+    file://timesyncd-vantageos.conf \
 "
 
 do_install() {
@@ -49,6 +50,9 @@ do_install() {
     # Install persistent forwarding sysctl config
     install -d ${D}${sysconfdir}/sysctl.d
     install -m 0644 ${UNPACKDIR}/90-vantageos-router.conf ${D}${sysconfdir}/sysctl.d/
+
+    install -d ${D}${sysconfdir}/systemd/timesyncd.conf.d
+    install -m 0644 ${UNPACKDIR}/timesyncd-vantageos.conf ${D}${sysconfdir}/systemd/timesyncd.conf.d/vantageos.conf
 
     # Install captive portal DNS config
     install -d ${D}${sysconfdir}/dnsmasq.d
@@ -108,6 +112,7 @@ FILES:${PN} = " \
     ${sysconfdir}/systemd/network/35-vlan50-iot.network \
     ${sysconfdir}/systemd/network/36-vlan60-services.network \
     ${sysconfdir}/dnsmasq.d/vantageos.conf \
+    ${sysconfdir}/systemd/timesyncd.conf.d/vantageos.conf \
     ${sysconfdir}/sysctl.d/90-vantageos-router.conf \
     ${sysconfdir}/hostapd/vantageos-hostapd.conf \
     ${sysconfdir}/hostapd/vantageos-hostapd-guest.conf \
